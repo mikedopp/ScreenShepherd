@@ -1,0 +1,248 @@
+/* Chassis page kit: glass surfaces, the version pop-out, status line. Copied into wwwroot\chassis by Chassis\tools\install.py.
+   Do not edit this copy: change Chassis, then reinstall. App styles load after this file and win. */
+:root {
+  --page: #07080a;
+  --surface: 20, 22, 28;
+  --text: #f2f3f5;
+  --muted: rgba(242, 243, 245, 0.62);
+  --faint: rgba(242, 243, 245, 0.38);
+  --line: rgba(255, 255, 255, 0.08);
+  --accent: #82f4ff;
+  --accent-strong: #3b82f6;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --good: #4ade80;
+  --alpha: 0.62;
+  --blur: 22px;
+  --tint: 70, 140, 255;
+  --tint2: 168, 85, 247;
+  --radius: 24px;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { height: 100%; }
+body { margin: 0; min-height: 100%; background: var(--page); color: var(--text); font: 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* the light behind the glass */
+.chassis-haze { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.chassis-haze i { position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%; filter: blur(60px); opacity: 0.75;
+  background: radial-gradient(closest-side, rgba(var(--tint), 0.7), rgba(var(--tint), 0)); transition: background 1.2s;
+  animation: chassis-drift 26s ease-in-out infinite alternate; }
+.chassis-haze i:nth-child(1) { left: -14vmax; top: -22vmax; }
+.chassis-haze i:nth-child(2) { right: -20vmax; bottom: -26vmax; animation-delay: -9s; opacity: 0.6;
+  background: radial-gradient(closest-side, rgba(var(--tint2), 0.5), rgba(var(--tint2), 0)); }
+.chassis-haze i:nth-child(3) { left: 30%; top: 40%; width: 36vmax; height: 36vmax; animation-delay: -17s; opacity: 0.35; }
+@keyframes chassis-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(6vmax, 4vmax) scale(1.15); } }
+/* the app's picture (Chassis.start({ art })): soft behind the glass, darkened toward the edges so text off the glass stays readable */
+.chassis-haze .chassis-art { position: absolute; inset: -4%; background: var(--chassis-art) center 40% / cover no-repeat;
+  opacity: 0.5; filter: blur(5px) saturate(1.15); }
+.chassis-haze .chassis-art::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, rgba(7, 8, 10, 0.15), rgba(7, 8, 10, 0.82)); }
+body.chassis-has-art .chassis-haze i { opacity: 0.3; }
+body.chassis-art-off .chassis-haze .chassis-art { display: none; }
+body.chassis-art-off .chassis-haze i:nth-child(1) { opacity: 0.75; }
+
+/* a glass surface: cards, toolbars, the pop-out */
+.glass { position: relative; z-index: 1; border-radius: var(--radius);
+  background: rgba(var(--surface), var(--alpha));
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(1.5); backdrop-filter: blur(var(--blur)) saturate(1.5);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.09) inset, 0 1px 0 rgba(255, 255, 255, 0.16) inset,
+    0 40px 80px -30px rgba(0, 0, 0, 0.85), 0 14px 30px -16px rgba(0, 0, 0, 0.6); }
+/* tables and work areas stay solid and readable, glass or not */
+.solid-surface { background: rgb(var(--surface)); border-radius: 14px; box-shadow: 0 0 0 1px var(--line) inset; }
+
+/* glass off, Windows asks for less transparency or more contrast, or blur doesn't render: solid surfaces */
+body.chassis-solid .glass, body.chassis-solid .chassis-panel { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.chassis-solid .chassis-haze { display: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .chassis-panel { background: rgb(var(--surface)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .chassis-haze { display: none; }
+}
+@media (forced-colors: active) {
+  .glass, .chassis-panel, .solid-surface { background: Canvas; color: CanvasText; backdrop-filter: none; border: 1px solid CanvasText; box-shadow: none; }
+  .chassis-haze { display: none; }
+  .chassis-ghost, .chassis-tabs button[aria-selected="true"] { border: 1px solid ButtonText; }
+  .chassis-panel.chassis-has-banner .chassis-panel-head { background: none; min-height: 0; }
+  .chassis-panel.chassis-has-banner .chassis-title { text-shadow: none; color: CanvasText; }
+}
+
+/* desktop glass (ChassisOptions.DesktopGlass): Windows blurs what is behind the window, so the page stays clear and only tints it */
+body.chassis-native { background: transparent; }
+body.chassis-native .chassis-haze { display: none; }
+body.chassis-native .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* tray pop-up (ChassisOptions.Popup): the page fills the window and is dragged by its data-chassis-drag part */
+body.chassis-popup { overflow: hidden; user-select: none; }
+body.chassis-popup [data-chassis-drag] { app-region: drag; }
+body.chassis-popup [data-chassis-drag] :is(button, input, select, textarea, a, [data-chassis-version]) { app-region: no-drag; }
+[data-chassis-pin] { font-family: "Segoe Fluent Icons", "Segoe MDL2 Assets"; }
+/* the orb's idle swirl redraws every screen frame (half a core at 145 Hz): in a pop-up it moves only when busy or pointed at */
+body.chassis-popup .version-button[data-state="idle"]:not(:hover):not(:focus-visible):not(.gleam-halo-flare) *,
+body.chassis-popup .version-button[data-state="idle"]:not(:hover):not(:focus-visible):not(.gleam-halo-flare) *::before,
+body.chassis-popup .version-button[data-state="idle"]:not(:hover):not(:focus-visible):not(.gleam-halo-flare) *::after { animation-play-state: paused !important; }
+
+/* see-through main window (ChassisOptions.SeeThroughChoice): Chassis's own title strip drags the window and holds the
+   caption buttons. An app that sizes to the window subtracts --chassis-bar under body.chassis-framed. */
+body.chassis-framed { --chassis-bar: 32px; padding-top: var(--chassis-bar); }
+.chassis-bar { position: fixed; z-index: 70; top: 0; left: 0; right: 0; height: var(--chassis-bar); display: flex; align-items: stretch;
+  app-region: drag; user-select: none; }
+.chassis-bar-title { margin-right: auto; align-self: center; padding-left: 12px; font-size: 12px; color: var(--muted); }
+.chassis-bar button { app-region: no-drag; width: 46px; border: 0; border-radius: 0; padding: 0; background: transparent; color: var(--text);
+  font: 10px "Segoe MDL2 Assets", "Segoe Fluent Icons"; cursor: default; }
+.chassis-bar button:hover { background: rgba(127, 127, 127, 0.28); }
+.chassis-bar button[data-cap="close"]:hover { background: #e81123; color: #fff; }
+.chassis-bar button:focus-visible { outline-offset: -3px; }
+body.chassis-framed .chassis-panel { top: calc(var(--chassis-bar) + 6px); }
+@media (forced-colors: active) { .chassis-bar button { border: 1px solid ButtonText; } }
+
+/* controls */
+button, select, input, textarea { font: inherit; color: inherit; }
+.chassis-ghost { background: rgba(255, 255, 255, 0.08); border: 0; border-radius: 999px; padding: 6px 14px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset; cursor: pointer; transition: background 0.15s; }
+.chassis-ghost:hover { background: rgba(255, 255, 255, 0.14); }
+.chassis-ghost:active { transform: translateY(1px); }
+.chassis-ghost.small { padding: 4px 12px; font-size: 12.5px; }
+.chassis-ghost.primary { background: var(--accent-strong); box-shadow: none; color: #fff; }
+.chassis-ghost:disabled { opacity: 0.45; cursor: default; }
+select.chassis-ghost { appearance: none; padding-right: 12px; }
+select.chassis-ghost option { background: rgb(var(--surface)); color: var(--text); }
+:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: 2px; }
+.version-button { cursor: pointer; }
+
+/* the version pop-out: settings, dependencies, help, diagnostics, credentials */
+.chassis-panel { position: fixed; z-index: 50; top: 12px; right: 12px; bottom: 12px; width: min(440px, calc(100% - 24px));
+  border-radius: var(--radius); display: flex; flex-direction: column;
+  background: rgba(var(--surface), calc(var(--alpha) + 0.22)); -webkit-backdrop-filter: blur(var(--blur)) saturate(1.5); backdrop-filter: blur(var(--blur)) saturate(1.5);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 30px 70px -20px rgba(0, 0, 0, 0.9);
+  transform: translateX(24px); opacity: 0; transition: transform 0.28s cubic-bezier(.2, .8, .2, 1), opacity 0.2s; }
+.chassis-panel[hidden] { display: none; }
+.chassis-panel.open { transform: none; opacity: 1; }
+.chassis-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 14px 0 16px; }
+.chassis-title { font-size: 12px; color: var(--faint); padding: 2px 4px 0; }
+/* the banner atop the pop-out when the app has a picture */
+.chassis-panel.chassis-has-banner .chassis-panel-head { min-height: 118px; align-items: flex-end; padding: 12px 12px 10px 18px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(180deg, rgba(var(--surface), 0) 35%, rgba(var(--surface), 0.92) 100%), var(--chassis-art) center 42% / cover no-repeat;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.08) inset; }
+.chassis-panel.chassis-has-banner .chassis-title { font-size: 15px; font-weight: 600; color: var(--text); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9); }
+.chassis-panel.chassis-has-banner .chassis-x { align-self: flex-start; background: rgba(0, 0, 0, 0.35); color: var(--text); }
+body.chassis-art-off .chassis-panel.chassis-has-banner .chassis-panel-head { min-height: 0; padding: 14px 14px 0 16px; background: none; box-shadow: none; }
+body.chassis-art-off .chassis-panel.chassis-has-banner .chassis-title { font-size: 12px; font-weight: 400; color: var(--faint); text-shadow: none; }
+body.chassis-art-off .chassis-panel.chassis-has-banner .chassis-x { background: none; color: var(--muted); }
+.chassis-tabs { display: flex; gap: 2px; flex-wrap: wrap; padding: 10px 12px 0; }
+.chassis-tabs button { background: none; border: 0; padding: 7px 11px; border-radius: 999px; color: var(--muted); cursor: pointer; font-size: 13px; }
+.chassis-tabs button:hover { color: var(--text); }
+.chassis-tabs button[aria-selected="true"] { background: rgba(255, 255, 255, 0.12); color: var(--text); }
+.chassis-x { background: none; border: 0; font-size: 22px; line-height: 1; padding: 4px 10px; border-radius: 999px; cursor: pointer; color: var(--muted); }
+.chassis-x:hover { background: rgba(255, 255, 255, 0.1); color: var(--text); }
+.chassis-body { padding: 10px 20px 20px; overflow: auto; flex: 1; font-size: 13px; }
+.chassis-body h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 1px; color: var(--faint); margin: 18px 0 6px; font-weight: 600; }
+.chassis-body h3:first-child { margin-top: 6px; }
+.chassis-body p, .chassis-body li { color: var(--muted); margin: 0 0 8px; }
+.chassis-body ul { padding-left: 18px; margin: 0 0 8px; }
+.chassis-body code { font: 12px var(--mono); color: var(--text); word-break: break-all; }
+.chassis-body b { color: var(--text); font-weight: 600; }
+.chassis-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 8px 0; }
+.chassis-row label, .chassis-row .label { color: var(--text); }
+.chassis-row small { display: block; color: var(--faint); font-size: 12px; }
+.chassis-row input[type=range] { width: 150px; accent-color: var(--accent); }
+.chassis-row input[type=text], .chassis-row input[type=number] { width: 170px; background: rgba(0, 0, 0, 0.3); border: 0; border-radius: 10px; padding: 6px 10px; box-shadow: 0 0 0 1px var(--line) inset; }
+.chassis-switch { appearance: none; width: 38px; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, 0.16); position: relative; cursor: pointer; flex: none; transition: background 0.2s; margin: 0; }
+.chassis-switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.chassis-switch:checked { background: var(--accent-strong); }
+.chassis-switch:checked::after { transform: translateX(16px); }
+.chassis-switch:disabled { opacity: 0.4; cursor: default; }
+.chassis-dep { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.chassis-dep b { font-weight: 500; }
+.chassis-dep .kind { font-size: 11px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.6px; align-self: center; }
+.chassis-dep .where { grid-column: 1 / -1; font: 12px var(--mono); color: var(--muted); word-break: break-all; }
+.chassis-dep .note { grid-column: 1 / -1; color: var(--faint); font-size: 12px; }
+.chassis-pill { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: rgba(74, 222, 128, 0.14); color: var(--good); }
+.chassis-pill.missing { background: rgba(248, 113, 113, 0.14); color: var(--bad); }
+pre.chassis-log { font: 11.5px/1.5 var(--mono); color: var(--muted); white-space: pre-wrap; background: rgba(0, 0, 0, 0.32); border-radius: 12px; padding: 10px; max-height: 260px; overflow: auto; margin: 0; }
+.chassis-kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 12.5px; }
+.chassis-kv dt { color: var(--faint); }
+.chassis-kv dd { margin: 0; color: var(--text); font: 12px var(--mono); word-break: break-all; }
+.chassis-notice { padding: 10px 12px; border-radius: 12px; background: rgba(251, 191, 36, 0.12); color: #fde68a; margin: 6px 0 10px; }
+.chassis-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; padding: 6px 0; }
+
+/* the status line: busy / done messages from the host */
+.chassis-status { position: fixed; z-index: 40; left: 50%; bottom: 18px; transform: translate(-50%, 12px); max-width: min(560px, calc(100% - 32px));
+  display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 999px; font-size: 13px; color: var(--text);
+  background: rgba(var(--surface), 0.88); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset, 0 16px 40px -12px rgba(0, 0, 0, 0.8);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+.chassis-status.show { opacity: 1; transform: translate(-50%, 0); }
+.chassis-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); flex: none; }
+.chassis-status.busy i { animation: chassis-pulse 1.2s ease-in-out infinite; }
+.chassis-status.error i { background: var(--bad); box-shadow: 0 0 10px var(--bad); }
+.chassis-status.ok i { background: var(--good); box-shadow: 0 0 10px var(--good); }
+@keyframes chassis-pulse { 50% { opacity: 0.3; } }
+
+/* a painted sky (chassis-art.js): drawn on a canvas behind everything, shown by the Sky look only */
+.chassis-paint { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* the Sky look's swatches in Settings */
+.chassis-skyset { font-size: 11.5px; color: var(--faint); margin: 6px 2px 0; }
+.chassis-skyname { color: var(--muted); font-size: 12px; text-align: right; padding: 0 2px 4px; }
+.chassis-skies.painted button { height: 44px; overflow: hidden; }
+.chassis-skies.painted canvas { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.chassis-skies { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 4px 2px 8px; }
+.chassis-skies button { height: 30px; border: 0; border-radius: 9px; padding: 0; cursor: pointer; box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.5) inset; }
+.chassis-skies button[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* ---------- the Sky look (opt-in: Chassis.start({ looks })): Inter, one of ten sky gradients, lifted cards.
+   chassis.js puts data-chassis-look, data-chassis-theme and the sky's stops --s0..--s3 on <html>. Apps style their own
+   parts under html[data-chassis-look="sky"] with these tokens. ---------- */
+@font-face { font-family: "Chassis Inter"; src: url(fonts/inter-latin.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
+@media (forced-colors: none) {
+  html[data-chassis-look="sky"] { --font: "Chassis Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --text: #f0f3ff; --muted: #dfe3f6; --faint: #c0c7e6; --line: rgba(255, 255, 255, 0.11); --accent: #7fd0ff; --accent-strong: #4854b7;
+    --good: #3ddc6a; --bad: #ff7d7d; --surface: var(--s2);
+    --lift: rgba(255, 255, 255, 0.075); --lift-more: rgba(255, 255, 255, 0.14); --track: rgba(255, 255, 255, 0.15);
+    --active: #f0f3ff; --on-active: #0a1230; --shine: rgba(255, 255, 255, 0.22); color-scheme: dark; }
+  html[data-chassis-look="sky"][data-chassis-theme="light"] { --text: #101731; --muted: #313a58; --faint: #47506f; --line: rgba(19, 26, 46, 0.11);
+    --accent: #3a46a8; --good: #0a6f1a; --bad: #b3261e; --warn: #7a4b00; --surface: 243, 245, 251;
+    --lift: rgba(255, 255, 255, 0.46); --lift-more: rgba(255, 255, 255, 0.72); --track: rgba(19, 26, 46, 0.14);
+    --active: #1b2444; --on-active: #fff; --shine: rgba(255, 255, 255, 0.85); color-scheme: light; }
+  html[data-chassis-look="sky"] body { font-variant-numeric: tabular-nums; }
+
+  /* a framed window sits on the sky itself; a desktop-glass window only tints what is behind it with the sky */
+  html[data-chassis-look="sky"] body:not(.chassis-native) { background: linear-gradient(180deg, rgb(var(--s0)), rgb(var(--s1)) 33%, rgb(var(--s2)) 67%, rgb(var(--s3))) fixed; }
+  html[data-chassis-look="sky"] .chassis-haze i { display: none; }
+  html[data-chassis-look="sky"] body.chassis-native:not(.chassis-solid) .glass {
+    background: linear-gradient(180deg, rgba(var(--s0), var(--alpha)), rgba(var(--s1), var(--alpha)) 33%, rgba(var(--s2), var(--alpha)) 67%, rgba(var(--s3), var(--alpha))); }
+  html[data-chassis-look="sky"] body:not(.chassis-solid) .chassis-panel { background: rgba(var(--s2), 0.94); }
+  html[data-chassis-look="sky"][data-chassis-theme="light"] body:not(.chassis-solid) .chassis-panel { background: rgba(243, 245, 251, 0.96); }
+
+  /* painted skies: the canvas replaces the gradient, and cards are more opaque so text on them stays calm */
+  html[data-chassis-look="sky"][data-chassis-paint] .chassis-paint { display: block; }
+  html[data-chassis-look="sky"][data-chassis-paint] body.chassis-native .chassis-paint { opacity: var(--alpha); }
+  html[data-chassis-look="sky"][data-chassis-paint] body.chassis-native.chassis-solid .chassis-paint { opacity: 1; }
+  html[data-chassis-look="sky"][data-chassis-paint] body.chassis-native:not(.chassis-solid) .glass { background: transparent; }
+  /* a pop-up without desktop glass (snapshots): its one surface shows the sky sharp, not blurred into a wash */
+  html[data-chassis-look="sky"][data-chassis-paint] body.chassis-popup:not(.chassis-native):not(.chassis-solid) .glass { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html[data-chassis-look="sky"][data-chassis-paint][data-chassis-theme="dark"] { --lift: rgba(var(--s2), 0.82); }
+  html[data-chassis-look="sky"][data-chassis-paint][data-chassis-theme="light"] { --lift: rgba(255, 255, 255, 0.8); }
+
+  /* the kit's own controls, which are white-on-dark in the original */
+  html[data-chassis-look="sky"] .chassis-ghost:not(.primary) { background: var(--lift-more); box-shadow: 0 0 0 1px var(--line) inset; }
+  html[data-chassis-look="sky"] .chassis-tabs button[aria-selected="true"] { background: var(--active); color: var(--on-active); }
+  html[data-chassis-look="sky"] .chassis-x:hover { background: var(--lift-more); }
+  html[data-chassis-look="sky"] .chassis-switch:not(:checked) { background: var(--track); }
+  html[data-chassis-look="sky"] .chassis-body h3 { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--muted); }
+  /* the badge's own pill is dark in every sky; a Halo badge picks its own text colour (a light pill on a light sky) */
+  html[data-chassis-look="sky"] .version-button.gleam-version:not([data-rim="halo"]), html[data-chassis-look="sky"] .version-button.gleam-version:not([data-rim="halo"]) .gleam-label { color: #eef5fc; }
+  html[data-chassis-theme="light"] pre.chassis-log, html[data-chassis-theme="light"] .chassis-row input[type=text], html[data-chassis-theme="light"] .chassis-row input[type=number] { background: rgba(255, 255, 255, 0.7); }
+  html[data-chassis-theme="light"] .chassis-notice { background: rgba(251, 191, 36, 0.28); color: #5c3a00; }
+  html[data-chassis-theme="light"] :focus-visible { outline-color: var(--accent); }
+  html[data-chassis-theme="light"] .chassis-panel.chassis-has-banner .chassis-title { text-shadow: 0 1px 8px rgba(255, 255, 255, 0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chassis-haze i, .chassis-status.busy i { animation: none; }
+  .chassis-panel, .chassis-status { transition: none; }
+}

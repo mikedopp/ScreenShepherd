@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Microsoft Store package manifest. build-msix.ps1 fills __VERSION__ from VERSION (the Store keeps the 4th part at 0).
+     Identity and publisher are the values Partner Center gave when the name was reserved. -->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap rescap">
+  <Identity Name="mikedopp.ScreenShepherd" Publisher="CN=9A357973-C0E4-4549-96FA-CF3D10408303" Version="__VERSION__" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Screen Shepherd</DisplayName>
+    <PublisherDisplayName>mikedopp</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+  <Applications>
+    <Application Id="ScreenShepherd" Executable="ScreenShepherd.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Screen Shepherd"
+                          Description="See every window on a multi-monitor desk and bring back the ones stranded off-screen."
+                          BackgroundColor="transparent"
+                          Square150x150Logo="Assets\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Square44x44Logo.png" />
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
