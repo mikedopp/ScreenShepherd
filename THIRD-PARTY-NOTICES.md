@@ -11,7 +11,7 @@ Screen Shepherd is MIT licensed (see `LICENSE`). It uses the components below. T
 | Gleam 0.13.0 badge and orb editor | MIT, © 2026 mikedopp | `wwwroot\gleam\` | `wwwroot\gleam\LICENSE`, `wwwroot\gleam\NOTICE.md` | the version button and its orb editor |
 | orb by LerSent001 (inside Gleam's editor and presets) | MIT | `wwwroot\gleam\` | `wwwroot\gleam\LICENSE-orb-LerSent001` | orb shader, presets and editor app |
 | Toolcraft UI by Pixel Point (inside Gleam's editor) | MIT, © 2026 Pixel Point | `wwwroot\gleam\editor\` | `wwwroot\gleam\LICENSE-toolcraft-PixelPoint.md` | the orb editor's controls |
-| Inter typeface | SIL Open Font License 1.1, © 2016 The Inter Project Authors | `wwwroot\chassis\fonts\` | `wwwroot\chassis\fonts\OFL-Inter.txt` | the window shell's optional Sky look (Screen Shepherd doesn't turn it on) |
+| Inter typeface | SIL Open Font License 1.1, © 2016 The Inter Project Authors | `wwwroot\chassis\fonts\` | `wwwroot\chassis\fonts\OFL-Inter.txt` | the typeface of the Sky look (the default look since 1.10) |
 | UI Moments by guanmo-ai (adapted in `chassis-ui.js` and `chassis-ui.css`) | MIT, © 2026 guanmo-ai | `wwwroot\chassis\` | `wwwroot\chassis\NOTICE-ui-moments.txt` | the window shell's optional controls (not loaded by Screen Shepherd's page) |
 
 ## Required on the PC, not shipped

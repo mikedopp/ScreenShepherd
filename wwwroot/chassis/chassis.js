@@ -27,7 +27,7 @@
 */
 (function () {
   "use strict";
-  const VERSION = "0.13.2";
+  const VERSION = "0.14.0";
   const SELF = document.currentScript && document.currentScript.src;   // chassis-art.js is loaded from beside this file
   const host = window.chrome && window.chrome.webview;
   const post = (m) => { if (host) host.postMessage(m); };
@@ -48,13 +48,14 @@
     return ok;
   }
 
-  // the Sky look's ten gradients, top to bottom: name, light or dark text, four stops
+  // the Sky look's eleven gradients, top to bottom: name, light or dark text, four stops
   const SKIES = {
     sunrise: ["Sunrise", "light", "FEE2CE FDD2C7 FCA3A4 E78DA5"], cloud: ["Cloud Line", "light", "B7E3FB ABE0FD B7CAFA E4C3EA"],
     cruising: ["Cruising", "light", "64C5FC 59BEFD 4B9EF4 3A86EB"], strato: ["Stratosphere", "light", "6F96F0 628DEC 626ACE 4854B7"],
     karman: ["Karman Line", "dark", "21569E 174A8D 123E82 0D306F"], orbit: ["Low Orbit", "dark", "1C458E 11387D 102C6B 0E235E"],
     pleiades: ["Pleiades", "dark", "443784 322B71 252266 1C195A"], orion: ["Orion Nebula", "dark", "5C3976 4E2F6A 2A1E5B 1D164D"],
     andromeda: ["Andromeda", "dark", "283167 19234F 0A1845 061242"], edge: ["Edge of Light", "dark", "0D1D46 051333 02102F 000829"],
+    dusk: ["Dusk Field", "dark", "4A3E68 343252 1D2A26 0C130F"],
   };
   const gradient = (key) => { const c = SKIES[key][2].split(" "); return `linear-gradient(180deg,#${c[0]},#${c[1]} 33%,#${c[2]} 67%,#${c[3]})`; };
 

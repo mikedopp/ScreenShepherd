@@ -1,2 +1,2 @@
-Chassis 0.13.2, commit 0d0dbbd
+Chassis 0.14.0, commit 78c1cf3
 Copied from the Chassis app shell kit. Do not edit: change the kit, then reinstall.

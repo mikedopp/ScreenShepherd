@@ -453,3 +453,36 @@ pre.chassis-log { background: var(--p1); border: 1px solid var(--line); border-r
 .labeler .acts { display: flex; gap: 8px; justify-content: flex-end; }
 .chassis-row select { flex: none; width: 130px; height: 28px; font-size: 12px; }
 .chassis-row .val { flex: none; display: flex; align-items: center; gap: 8px; }
+/* ---------- The Sky look (Chassis): Trial Field over a sky, Dusk Field by default ----------
+   Chassis sets html[data-chassis-look="sky"], data-chassis-theme (dark or light text) and the sky's four stops --s0..--s3.
+   The moss ramp becomes see-through lifts over the sky, wool text takes the sky's text colours, and ochre,
+   flag red, heather and pasture green keep their meaning. Settings > Look switches back to Original
+   (the rules above, unchanged). */
+@media (forced-colors: none) {
+  html[data-chassis-look="sky"] {
+    --p0: rgba(0, 0, 0, .22); --p1: rgba(0, 0, 0, .14);
+    --p2: var(--lift); --p3: var(--lift); --p4: var(--lift-more); --p5: var(--track); --p6: rgba(255, 255, 255, .3);
+    --wool: var(--text); --wool-dim: var(--muted); --p7: var(--faint); --p8: var(--faint);
+    --font-ui: var(--font); --font-num: var(--font); --font-run: var(--font);
+  }
+  html[data-chassis-look="sky"][data-chassis-theme="light"] {
+    --p0: rgba(255, 255, 255, .18); --p1: rgba(255, 255, 255, .28); --p6: rgba(19, 26, 46, .3);
+    --flag: #b3261e; --pasture: #0a6f1a; --heather: #5b3a8f;
+  }
+  html[data-chassis-look="sky"] body { background: linear-gradient(180deg, rgb(var(--s0)), rgb(var(--s1)) 33%, rgb(var(--s2)) 67%, rgb(var(--s3))) fixed; }
+  html[data-chassis-look="sky"][data-chassis-paint] body { background: transparent; }
+  html[data-chassis-look="sky"] .views { background: rgba(0, 0, 0, .18); }
+  html[data-chassis-look="sky"][data-chassis-theme="light"] .views { background: rgba(255, 255, 255, .3); }
+  html[data-chassis-look="sky"] .views button[aria-selected="true"] { background: var(--active); color: var(--on-active); box-shadow: none; }
+
+  /* Solid (glass off, reduced transparency, or no blur): the same sky colours, but every surface opaque. */
+  html[data-chassis-look="sky"] body.chassis-solid {
+    --p0: rgb(var(--s3)); --p1: color-mix(in srgb, rgb(var(--s3)) 80%, rgb(var(--s2)));
+    --p2: color-mix(in srgb, rgb(var(--s3)) 45%, rgb(var(--s2))); --p3: rgb(var(--s2));
+    --p4: color-mix(in srgb, rgb(var(--s2)) 55%, rgb(var(--s1))); --p5: rgb(var(--s1));
+  }
+  html[data-chassis-look="sky"][data-chassis-theme="light"] body.chassis-solid {
+    --p0: #dfe6f2; --p1: #e8edf6; --p2: #f1f4fa; --p3: #f7f9fc; --p4: #ffffff; --p5: #d5dceb;
+  }
+  html[data-chassis-look="sky"][data-chassis-paint] body.chassis-solid { background: rgb(var(--s3)); }
+}

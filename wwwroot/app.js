@@ -30,6 +30,7 @@ const state = {
 // Diagnostics), glass with its solid fallback, and snapshot runs. This page adds its own Settings rows, its
 // help, and the live Windows checks on the Diagnostics tab.
 const chassis = Chassis.start({
+  looks: { default: 'sky', sky: 'dusk' },  // Settings > Look: Sky (Dusk Field unless changed) or Original (Trial Field)
   manualSnapshot: true,            // a snapshot waits for the first real state (finishSnapshot)
   help: helpHtml,
   keys: 'Ctrl+Alt+Home moves the foreground window to the display under the mouse, from anywhere. In this window: / filters, F5 refreshes, Esc clears the selection.',

@@ -62,7 +62,7 @@ Captured from the real app with `ScreenShepherd.exe --snapshot <file.png> --quer
 | | |
 |---|---|
 | ![Desk view with a window selected: monitors and windows to scale, Send to buttons, a stranded sample window with its drive line](docs/screenshots/screenshepherd-desk-select.png)<br><sub>**Desk**: drag a window where you want it, or select it and Send to a display.</sub> | ![Health view: monitor identity and modes, graphics adapter, display modes and ranked Windows checks](docs/screenshots/screenshepherd-health.png)<br><sub>**Health**: each monitor's identity, path and mode, the graphics adapter, and read-only checks.</sub> |
-| ![Settings panel: glass, Close to tray, rescue behaviour, start hidden](docs/screenshots/screenshepherd-settings.png)<br><sub>**Settings**: rescue behaviour, Close to tray, start hidden, and the glass look.</sub> | ![Dependencies panel: every runtime, Windows part and file the app uses and where it lives](docs/screenshots/screenshepherd-dependencies.png)<br><sub>**Dependencies**: everything the app uses, and where it lives.</sub> |
+| ![Settings panel: the look (Dusk Field sky, other skies and painted backgrounds, or the Original look), glass, Close to tray, rescue behaviour](docs/screenshots/screenshepherd-settings.png)<br><sub>**Settings**: the look and background, glass, rescue behaviour, Close to tray and start hidden.</sub> | ![Dependencies panel: every runtime, Windows part and file the app uses and where it lives](docs/screenshots/screenshepherd-dependencies.png)<br><sub>**Dependencies**: everything the app uses, and where it lives.</sub> |
 
 ## What It Does
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0 — 2026-12-05
+
+### Changed
+- **New look: Dusk Field.** The window now opens on a gradient from violet dusk at the top to a dark green field at the bottom, with the panels see-through over it and the Inter typeface. Ochre still marks where windows go, red marks stranded ones and green means healthy.
+- **Settings > Look** switches back to the Trial Field look from 1.6–1.9 (**Original**), or to any of the other skies and painted backgrounds. With glass off, or when Windows asks for less transparency, every panel is solid, in the sky's darker colours.
+- Window shell 0.14.0, which adds the Dusk Field sky.
+
 ## 1.9.1 — 2026-12-04
 
 ### Changed
